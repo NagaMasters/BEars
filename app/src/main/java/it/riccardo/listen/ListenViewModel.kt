@@ -50,6 +50,8 @@ class ListenViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var senders by mutableStateOf(SenderStore.load(app))
         private set
+    var assoc by mutableStateOf(emptyMap<String, ChatRef>())
+        private set
     var autoNext by mutableStateOf(prefs.getBoolean("autoNext", true))
         private set
     var earpiece by mutableStateOf(prefs.getBoolean("earpiece", true))
@@ -82,6 +84,7 @@ class ListenViewModel(app: Application) : AndroidViewModel(app) {
     private var pending: (() -> Unit)? = null
     private var ticker: Job? = null
     private var scanJob: Job? = null
+    private var chatJob: Job? = null
     private val cache = LruCache<Uri, AudioInfo>(500)
     private val infoSlots = Semaphore(2)
     private val future = MediaController.Builder(
@@ -94,9 +97,11 @@ class ListenViewModel(app: Application) : AndroidViewModel(app) {
     }
     private val senderListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         senders = SenderStore.load(getApplication())
+        resolveChats()
     }
 
     init {
+        viewModelScope.launch { assoc = withContext(Dispatchers.IO) { ChatStore.load(app) } }
         prefs.registerOnSharedPreferenceChangeListener(heardListener)
         SenderStore.prefs(app).registerOnSharedPreferenceChangeListener(senderListener)
         future.addListener({
@@ -151,6 +156,25 @@ class ListenViewModel(app: Application) : AndroidViewModel(app) {
             audios = found.distinctBy { it.uri }.sortedByDescending { it.modified }
             error = if (failed) "Una cartella non è più leggibile: rimuovila e aggiungila di nuovo." else null
             loading = false
+            resolveChats()
+        }
+    }
+
+    /** Abbina ai vocali non ancora attribuiti la loro chat, leggendo le notifiche salvate. */
+    private fun resolveChats() {
+        chatJob?.cancel()
+        chatJob = viewModelScope.launch {
+            val known = assoc
+            val notices = senders
+            val found = HashMap<String, ChatRef>()
+            for (audio in audios) {
+                if (audio.name in known || !hasCandidates(audio.modified, notices)) continue
+                val notice = matchNotice(audio.modified, info(audio.uri).durationMs, notices) ?: continue
+                found[audio.name] = ChatRef(notice.chat, notice.sender, notice.group)
+            }
+            if (found.isEmpty()) return@launch
+            withContext(Dispatchers.IO) { ChatStore.add(getApplication(), found) }
+            assoc = assoc + found
         }
     }
 
@@ -182,7 +206,7 @@ class ListenViewModel(app: Application) : AndroidViewModel(app) {
                 val duration = info(audio.uri).durationMs
                 val entry = HistoryEntry(
                     audio.name, audio.modified, duration,
-                    matchSender(audio.modified, duration, senders), text,
+                    assoc[audio.name]?.label ?: matchSender(audio.modified, duration, senders), text,
                 )
                 applyHistory(withContext(Dispatchers.IO) { HistoryStore.add(getApplication(), entry) })
             } catch (e: CancellationException) {
@@ -228,19 +252,19 @@ class ListenViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun toggle(audio: Audio) {
+    fun toggle(audio: Audio, scope: List<Audio> = audios) {
         val c = controller
         when {
-            c == null -> pending = { toggle(audio) }
-            playback.uri != audio.uri -> start(audio, 0f)
+            c == null -> pending = { toggle(audio, scope) }
+            playback.uri != audio.uri -> start(audio, 0f, scope)
             c.playWhenReady -> c.pause()
             else -> c.play()
         }
     }
 
-    fun seek(audio: Audio, fraction: Float) {
+    fun seek(audio: Audio, fraction: Float, scope: List<Audio> = audios) {
         val c = controller
-        if (c == null || playback.uri != audio.uri || c.duration <= 0) return start(audio, fraction)
+        if (c == null || playback.uri != audio.uri || c.duration <= 0) return start(audio, fraction, scope)
         c.seekTo((c.duration * fraction).toLong())
     }
 
@@ -250,10 +274,10 @@ class ListenViewModel(app: Application) : AndroidViewModel(app) {
         controller?.setPlaybackSpeed(speed)
     }
 
-    private fun start(audio: Audio, fraction: Float) {
-        val c = controller ?: run { pending = { start(audio, fraction) }; return }
+    private fun start(audio: Audio, fraction: Float, scope: List<Audio>) {
+        val c = controller ?: run { pending = { start(audio, fraction, scope) }; return }
         viewModelScope.launch {
-            val queue = queueFrom(audio, audios, heard, autoNext).take(30)
+            val queue = queueFrom(audio, scope, heard, autoNext).take(30)
             val items = queue.map { item(it) }
             val startMs = if (fraction > 0f) (info(audio.uri).durationMs * fraction).toLong() else 0L
             c.setMediaItems(items, 0, startMs)
@@ -271,7 +295,7 @@ class ListenViewModel(app: Application) : AndroidViewModel(app) {
             .setMediaId(audio.uri.toString())
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle(matchSender(audio.modified, durationMs, senders) ?: "Vocale")
+                    .setTitle(assoc[audio.name]?.label ?: matchSender(audio.modified, durationMs, senders) ?: "Vocale")
                     .setArtist(time)
                     .build(),
             )

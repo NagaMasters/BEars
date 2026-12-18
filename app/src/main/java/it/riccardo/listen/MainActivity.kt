@@ -35,6 +35,8 @@ class MainActivity : ComponentActivity() {
 private fun App(openSettings: Boolean, vm: ListenViewModel = viewModel()) {
     var settings by rememberSaveable { mutableStateOf(openSettings) }
     var tab by rememberSaveable { mutableStateOf(0) }
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val chats = remember(vm.audios, vm.assoc, vm.heard) { buildChats(vm.audios, vm.assoc, vm.heard) }
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
         if (it != null) vm.addFolder(it)
@@ -77,11 +79,25 @@ private fun App(openSettings: Boolean, vm: ListenViewModel = viewModel()) {
             onClear = vm::clearHistory,
             bottomBar = { SectionTabs(tab) { tab = it } },
         )
-    } else {
+    } else if (open != null) {
+        BackHandler { open = null }
+        val chat = chats.firstOrNull { it.key == open }
+        val list = if (open == ALL_CHATS) vm.audios else chat?.audios.orEmpty()
         HomeScreen(
-            audios = vm.audios,
+            audios = list,
             heard = vm.heard,
             senders = vm.senders,
+            assoc = vm.assoc,
+            labelMode = when {
+                open == ALL_CHATS || open == UNKNOWN_CHAT -> LabelMode.Full
+                chat?.group == true -> LabelMode.SenderOnly
+                else -> LabelMode.None
+            },
+            title = when {
+                open == ALL_CHATS -> "Tutti i vocali"
+                else -> chat?.title ?: "Chat"
+            },
+            onBack = { open = null },
             transcripts = vm.transcripts,
             working = vm.working,
             onTranscribe = { if (Transcription.available(context, model)) vm.transcribe(it) else settings = true },
@@ -93,9 +109,23 @@ private fun App(openSettings: Boolean, vm: ListenViewModel = viewModel()) {
             info = vm::info,
             onSettings = { settings = true },
             onRefresh = vm::refresh,
-            onToggle = vm::toggle,
-            onSeek = vm::seek,
+            onToggle = { vm.toggle(it, list) },
+            onSeek = { audio, fraction -> vm.seek(audio, fraction, list) },
             onSpeed = vm::cycleSpeed,
+        )
+    } else {
+        ChatListScreen(
+            chats = chats,
+            totalUnheard = vm.audios.count { it.name !in vm.heard },
+            latest = vm.audios.firstOrNull()?.modified,
+            hasFolder = vm.folders.isNotEmpty(),
+            loading = vm.loading,
+            error = vm.error,
+            notificationAccess = vm.notificationAccess,
+            onNotificationAccess = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+            onSettings = { settings = true },
+            onRefresh = vm::refresh,
+            onOpen = { open = it },
             bottomBar = { SectionTabs(tab) { tab = it } },
         )
     }

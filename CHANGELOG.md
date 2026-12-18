@@ -1,5 +1,12 @@
 # Versioni
 
+## 2.5
+- Nuova schermata principale a chat: ogni chat o gruppo ha la sua riga con ultimo vocale, ora e vocali non ascoltati
+- Nei gruppi ogni vocale mostra chi l'ha mandato; «Tutti i vocali» mantiene l'elenco unico e «Non associati» raccoglie quelli senza notifica
+- Chat e mittente di ogni vocale restano salvati sul telefono
+- Avviso in alto se l'accesso alle notifiche è disattivato
+- L'app si chiama BListen and Transcribe (l'identificativo interno resta lo stesso: si aggiorna senza perdere dati)
+
 ## 2.4
 - Il motore di trascrizione sul telefono non è più nell'APK: si scarica insieme al modello (APK da 40 a 2 MB)
 

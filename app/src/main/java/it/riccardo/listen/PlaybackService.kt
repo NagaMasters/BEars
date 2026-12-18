@@ -67,7 +67,7 @@ class PlaybackService : MediaSessionService(), SensorEventListener {
             }
         })
         session = MediaSession.Builder(this, player).setCallback(object : MediaSession.Callback {
-            // Solo BWAListen può scegliere cosa riprodurre; il mediaId è l'URI del file
+            // Solo BListen and Transcribe può scegliere cosa riprodurre; il mediaId è l'URI del file
             override fun onAddMediaItems(
                 mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: List<MediaItem>,
             ): ListenableFuture<List<MediaItem>> {

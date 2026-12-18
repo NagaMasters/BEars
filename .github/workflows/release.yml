@@ -1,10 +1,9 @@
 name: Release
 
-# A ogni push su main legge versionName da app/build.gradle.kts: se la release v<versione>
-# non esiste ancora, compila, firma e la pubblica con l'APK. Non serve creare tag a mano.
+# Solo su richiesta (scheda Actions › Run workflow): legge versionName da app/build.gradle.kts e, se la
+# release v<versione> non esiste, compila, firma e la pubblica. Servono i segreti KEYSTORE_B64 e KEY_PASSWORD.
+# Di solito le release si pubblicano con l'APK compilato e firmato in locale.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -51,8 +50,8 @@ jobs:
         if: steps.ver.outputs.new == 'true'
         run: |
           V=${{ steps.ver.outputs.v }}
-          cp app/build/outputs/apk/release/app-release.apk "BWAListen-$V.apk"
-          gh release create "v$V" "BWAListen-$V.apk" --target "$GITHUB_SHA" \
-            --title "BWAListen $V" --generate-notes
+          cp app/build/outputs/apk/release/app-release.apk "BListenAndTranscribe-$V.apk"
+          gh release create "v$V" "BListenAndTranscribe-$V.apk" --target "$GITHUB_SHA" \
+            --title "BListen and Transcribe $V" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

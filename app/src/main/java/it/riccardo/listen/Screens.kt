@@ -43,6 +43,10 @@ fun ListenTheme(dark: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, content = content)
 }
 
+const val APP_NAME = "BListen and Transcribe"
+
+enum class LabelMode { Full, SenderOnly, None }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -64,12 +68,19 @@ fun HomeScreen(
     working: Set<String> = emptySet(),
     onTranscribe: (Audio) -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
+    title: String = APP_NAME,
+    onBack: (() -> Unit)? = null,
+    assoc: Map<String, ChatRef> = emptyMap(),
+    labelMode: LabelMode = LabelMode.Full,
 ) {
     Scaffold(
         bottomBar = bottomBar,
         topBar = {
             TopAppBar(
-                title = { Text("BWAListen") },
+                title = { Text(title, maxLines = 1) },
+                navigationIcon = {
+                    if (onBack != null) IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Indietro") }
+                },
                 actions = {
                     IconButton(onRefresh) { Icon(Icons.Default.Refresh, "Aggiorna") }
                     IconButton(onSettings) { Icon(Icons.Outlined.Settings, "Impostazioni") }
@@ -96,7 +107,7 @@ fun HomeScreen(
                             Bubble(
                                 audio, audio.name in heard,
                                 playback.takeIf { it.uri == audio.uri },
-                                speed, info, onToggle, onSeek, onSpeed, senders,
+                                speed, info, onToggle, onSeek, onSpeed, senders, assoc[audio.name], labelMode,
                                 transcripts[audio.name], audio.name in working, onTranscribe,
                             )
                         }
@@ -140,6 +151,8 @@ private fun Bubble(
     onSeek: (Audio, Float) -> Unit,
     onSpeed: () -> Unit,
     senders: List<VoiceNotice>,
+    ref: ChatRef?,
+    labelMode: LabelMode,
     transcript: String?,
     transcribing: Boolean,
     onTranscribe: (Audio) -> Unit,
@@ -154,7 +167,16 @@ private fun Bubble(
         color = colors.surfaceContainerHigh,
     ) {
         Column {
-        val sender = details?.let { matchSender(audio.modified, it.durationMs, senders) }
+        // In un gruppo si vede chi parla, in una chat singola il nome sarebbe ripetuto in ogni vocale
+        val sender = when {
+            ref != null -> when (labelMode) {
+                LabelMode.Full -> ref.label
+                LabelMode.SenderOnly -> ref.sender.takeIf { ref.group }
+                LabelMode.None -> null
+            }
+            labelMode == LabelMode.Full -> details?.let { matchSender(audio.modified, it.durationMs, senders) }
+            else -> null
+        }
         if (sender != null) Text(
             sender, Modifier.padding(start = 16.dp, top = 8.dp),
             style = MaterialTheme.typography.labelLarge, color = colors.primary,
@@ -170,7 +192,7 @@ private fun Bubble(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Default.Mic,
-                            if (heard) "Già ascoltato in BWAListen" else "Da ascoltare",
+                            if (heard) "Già ascoltato nell'app" else "Da ascoltare",
                             tint = if (heard) colors.outline else colors.primary,
                         )
                     }
@@ -293,8 +315,8 @@ fun SettingsScreen(
                 Spacer(Modifier.height(16.dp))
                 Text("Nome del mittente", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Text(
-                    "Serve l'accesso alle notifiche. BWAListen salva solo nome, ora e durata dei vocali di WhatsApp, " +
-                        "da quando lo attivi. Se Android blocca l'interruttore: Info app BWAListen › ⋮ › " +
+                    "Serve l'accesso alle notifiche. BListen and Transcribe salva solo nome, ora e durata dei vocali di WhatsApp, " +
+                        "da quando lo attivi. Se Android blocca l'interruttore: Info app BListen and Transcribe › ⋮ › " +
                         "Consenti impostazioni con limitazioni.",
                     Modifier.padding(vertical = 8.dp),
                 )
@@ -318,7 +340,7 @@ fun SettingsScreen(
             }
             item {
                 Text(
-                    "BWAListen usa Internet solo per scaricare il modello o raggiungere il tuo NAS. Nessun audio va a servizi esterni.",
+                    "BListen and Transcribe usa Internet solo per scaricare il modello o raggiungere il tuo NAS. Nessun audio va a servizi esterni.",
                     Modifier.padding(top = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
                 )

@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
@@ -33,7 +34,7 @@ fun SectionTabs(selected: Int, onSelect: (Int) -> Unit) {
     NavigationBar {
         NavigationBarItem(
             selected == 0, { onSelect(0) },
-            { Icon(Icons.Default.Mic, null) }, label = { Text("Vocali") },
+            { Icon(Icons.AutoMirrored.Filled.Chat, null) }, label = { Text("Chat") },
         )
         NavigationBarItem(
             selected == 1, { onSelect(1) },
@@ -100,7 +101,7 @@ fun HistoryScreen(
             ) {
                 Icon(Icons.Default.History, null, Modifier.size(64.dp), MaterialTheme.colorScheme.primary)
                 Text(
-                    "Qui compaiono le trascrizioni. Tocca «Trascrivi» su un vocale, oppure condividi un audio con BWAListen: restano salvate.",
+                    "Qui compaiono le trascrizioni. Tocca «Trascrivi» su un vocale, oppure condividi un audio con BListen and Transcribe: restano salvate.",
                     Modifier.padding(top = 16.dp), textAlign = TextAlign.Center,
                 )
             }

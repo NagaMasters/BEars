@@ -202,4 +202,68 @@ class ScreenshotTest {
         assert(runCatching { NativeLoader.load("sherpa-onnx-jni") }.exceptionOrNull() is UnsatisfiedLinkError)
         NativeLoader.dir = null
     }
+
+    @Test fun noticeChat() {
+        val list = listOf(
+            VoiceNotice("Luca", 1_000_000, 12, "Calcetto", true),
+            VoiceNotice("Anna", 5_000_000, 20),
+        )
+        val m = matchNotice(1_004_000, 12_300, list)!!
+        assertEquals("Calcetto", m.chat)
+        assertEquals("Luca", m.sender)
+        assertEquals("Luca · Calcetto", m.label)
+        assertEquals("Anna", matchNotice(5_002_000, 20_100, list)!!.label)
+        // lo stesso istante da due chat diverse resta ambiguo
+        assertEquals(null, matchNotice(1_004_000, 12_300, list + VoiceNotice("Luca", 1_001_000, 12, "Altro", true)))
+        assert(hasCandidates(1_050_000, list))
+        assert(!hasCandidates(3_000_000, list))
+    }
+
+    @Test fun noticeStoreKeepsChatAndReadsOldFormat() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        SenderStore.prefs(context).edit().putString(
+            "list", """[{"s":"Marco · Pizza","t":1,"d":5},{"s":"Bea","t":2,"d":-1}]""",
+        ).commit()
+        val old = SenderStore.load(context)
+        assertEquals(VoiceNotice("Marco", 1, 5, "Pizza", true), old[0])
+        assertEquals(VoiceNotice("Bea", 2, -1, "Bea", false), old[1])
+        SenderStore.add(context, listOf(VoiceNotice("Luca", 3, 9, "Calcetto", true)))
+        assertEquals(VoiceNotice("Luca", 3, 9, "Calcetto", true), SenderStore.load(context).last())
+    }
+
+    @Test fun chatStoreAndGrouping() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        java.io.File(context.filesDir, "chats.tsv").delete()
+        ChatStore.add(context, mapOf("PTT-0.opus" to ChatRef("Calcetto", "Luca", true), "PTT-1.opus" to ChatRef("Anna", "Anna", false)))
+        ChatStore.add(context, mapOf("PTT-2.opus" to ChatRef("Calcetto", "Bea", true)))
+        val assoc = ChatStore.load(context)
+        assertEquals(3, assoc.size)
+        assertEquals(ChatRef("Calcetto", "Bea", true), assoc["PTT-2.opus"])
+        val chats = buildChats(audios, assoc, setOf("PTT-0.opus"))
+        // Calcetto (0 e 2) ha il vocale più recente, poi Anna, poi i non associati in fondo
+        assertEquals(listOf("g:Calcetto", "p:Anna", UNKNOWN_CHAT), chats.map { it.key })
+        assertEquals(listOf(audios[0], audios[2]), chats[0].audios)
+        assertEquals(1, chats[0].unheard)
+        assertEquals("Luca", chats[0].lastSender)
+        assertEquals("Non associati", chats[2].title)
+        assertEquals(2, chats[2].audios.size)
+    }
+
+    @Test fun chats() {
+        val assoc = mapOf(
+            "PTT-0.opus" to ChatRef("Calcetto", "Luca", true),
+            "PTT-1.opus" to ChatRef("Anna Rossi", "Anna Rossi", false),
+            "PTT-2.opus" to ChatRef("Calcetto", "Bea", true),
+        )
+        rule.setContent {
+            ListenTheme(false) {
+                ChatListScreen(
+                    buildChats(audios, assoc, setOf("PTT-1.opus")), 4, audios[0].modified, true, false, null,
+                    notificationAccess = false, onNotificationAccess = {}, onSettings = {}, onRefresh = {}, onOpen = {},
+                    bottomBar = { SectionTabs(0) {} },
+                )
+            }
+        }
+        rule.onRoot().captureRoboImage("../chats.png")
+    }
 }

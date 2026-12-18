@@ -84,7 +84,7 @@ object ModelStore {
         val file = if (engine) engineArchive(app) else archive(app)
         file.delete()
         val request = DownloadManager.Request(Uri.parse(if (engine) ENGINE_URL else URL))
-            .setTitle(if (engine) "BWAListen: motore di trascrizione" else "BWAListen: modello di trascrizione")
+            .setTitle(if (engine) "BListen and Transcribe: motore di trascrizione" else "BListen and Transcribe: modello di trascrizione")
             .setDestinationInExternalFilesDir(app, null, file.name)
         val id = app.getSystemService(DownloadManager::class.java).enqueue(request)
         prefs(app).edit().putLong("download", id).putString("stage", if (engine) "engine" else "model").apply()
