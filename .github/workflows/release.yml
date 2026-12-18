@@ -37,7 +37,9 @@ jobs:
         run: sh scarica-librerie.sh
       - name: Chiave di firma
         if: steps.ver.outputs.new == 'true'
-        run: echo "$KEYSTORE_B64" | base64 -d > listen.jks
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Manca il secret KEYSTORE_B64: pubblicazione annullata"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > listen.jks
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
       - name: Test e APK
