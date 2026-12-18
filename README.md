@@ -33,3 +33,8 @@ Aumenta `versionCode` e `versionName` in `app/build.gradle.kts` e carica su `mai
 ## Server per il NAS
 
 Vedi `server/LEGGIMI.md`.
+
+## Licenza
+
+GNU General Public License v3.0 o successiva (vedi `LICENSE`). Il programma è libero, senza pubblicità né pagamenti:
+chi lo modifica e lo distribuisce deve mantenere gli stessi diritti per gli utenti.
