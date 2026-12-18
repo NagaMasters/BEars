@@ -1,9 +1,11 @@
 name: Release
 
-# Si avvia quando si crea un tag, per esempio v2.5: compila, firma e pubblica l'APK nella release.
+# A ogni push su main legge versionName da app/build.gradle.kts: se la release v<versione>
+# non esiste ancora, compila, firma e la pubblica con l'APK. Non serve creare tag a mano.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,27 +15,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Versione
+        id: ver
+        run: |
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/setup-java@v4
+        if: steps.ver.outputs.new == 'true'
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.ver.outputs.new == 'true'
         with:
           gradle-version: 8.14.3
       - name: Libreria sherpa-onnx (versione leggera)
+        if: steps.ver.outputs.new == 'true'
         run: sh scarica-librerie.sh
       - name: Chiave di firma
+        if: steps.ver.outputs.new == 'true'
         run: echo "$KEYSTORE_B64" | base64 -d > listen.jks
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
       - name: Test e APK
+        if: steps.ver.outputs.new == 'true'
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
         env:
           LISTEN_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       - name: Pubblica
+        if: steps.ver.outputs.new == 'true'
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "BWAListen-${GITHUB_REF_NAME#v}.apk"
-          gh release create "$GITHUB_REF_NAME" "BWAListen-${GITHUB_REF_NAME#v}.apk" \
-            --title "BWAListen ${GITHUB_REF_NAME#v}" --generate-notes
+          V=${{ steps.ver.outputs.v }}
+          cp app/build/outputs/apk/release/app-release.apk "BWAListen-$V.apk"
+          gh release create "v$V" "BWAListen-$V.apk" --target "$GITHUB_SHA" \
+            --title "BWAListen $V" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

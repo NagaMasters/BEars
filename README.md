@@ -28,13 +28,7 @@ Senza, la compilazione usa la chiave di debug.
 
 ## Pubblicare una versione
 
-Aumenta `versionCode` e `versionName` in `app/build.gradle.kts`, poi:
-
-```sh
-git tag v2.5 && git push --tags
-```
-
-GitHub Actions compila, firma e pubblica l'APK nella release (servono i segreti `KEYSTORE_B64` e `KEY_PASSWORD`).
+Aumenta `versionCode` e `versionName` in `app/build.gradle.kts` e carica su `main`. Se la release `v<versionName>` non esiste, GitHub Actions compila, firma e la pubblica con l'APK, senza creare tag a mano (servono i segreti `KEYSTORE_B64` e `KEY_PASSWORD`).
 
 ## Server per il NAS
 
