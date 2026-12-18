@@ -1,0 +1,39 @@
+name: Release
+
+# Si avvia quando si crea un tag, per esempio v2.5: compila, firma e pubblica l'APK nella release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - name: Libreria sherpa-onnx (versione leggera)
+        run: sh scarica-librerie.sh
+      - name: Chiave di firma
+        run: echo "$KEYSTORE_B64" | base64 -d > listen.jks
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      - name: Test e APK
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+        env:
+          LISTEN_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Pubblica
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "BWAListen-${GITHUB_REF_NAME#v}.apk"
+          gh release create "$GITHUB_REF_NAME" "BWAListen-${GITHUB_REF_NAME#v}.apk" \
+            --title "BWAListen ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

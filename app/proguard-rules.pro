@@ -1,0 +1,6 @@
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-dontwarn org.tukaani.**
+-dontwarn com.github.luben.**
+-dontwarn org.brotli.**
+-dontwarn org.objectweb.asm.**
+-dontwarn org.apache.commons.**

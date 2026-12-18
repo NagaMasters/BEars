@@ -1,0 +1,9 @@
+services:
+  bwalisten:
+    build: .
+    container_name: bwalisten
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
