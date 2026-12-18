@@ -1,4 +1,13 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round"
-        android:pathData="M32,48v12 M43,40v28 M54,32v44 M65,42v24 M76,50v8" />
+    <!-- orecchie -->
+    <path android:fillColor="#C79A6B" android:pathData="M26.5,36a7.5,7.5 0 1,0 15,0a7.5,7.5 0 1,0 -15,0 M66.5,36a7.5,7.5 0 1,0 15,0a7.5,7.5 0 1,0 -15,0" />
+    <path android:fillColor="#8D5E3C" android:pathData="M30.5,36a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0 M70.5,36a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0" />
+    <!-- testa e muso -->
+    <path android:fillColor="#C79A6B" android:pathData="M33,56a21,21 0 1,0 42,0a21,21 0 1,0 -42,0" />
+    <path android:fillColor="#F1D9B5" android:pathData="M45,63a9,7 0 1,0 18,0a9,7 0 1,0 -18,0" />
+    <path android:fillColor="#3E2723" android:pathData="M50.8,60.5a3.2,2.3 0 1,0 6.4,0a3.2,2.3 0 1,0 -6.4,0 M43.8,52a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0 M59.8,52a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
+    <!-- cuffie -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M31,57C31,24 77,24 77,57" />
+    <path android:fillColor="#FFFFFF" android:pathData="M30,49h5a4,4 0 0,1 4,4v10a4,4 0 0,1 -4,4h-5a4,4 0 0,1 -4,-4v-10a4,4 0 0,1 4,-4z M78,49h-5a4,4 0 0,0 -4,4v10a4,4 0 0,0 4,4h5a4,4 0 0,0 4,-4v-10a4,4 0 0,0 -4,-4z" />
 </vector>

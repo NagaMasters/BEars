@@ -43,7 +43,7 @@ fun ListenTheme(dark: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, content = content)
 }
 
-const val APP_NAME = "BListen and Transcribe"
+const val APP_NAME = "BEars"
 
 enum class LabelMode { Full, SenderOnly, None }
 
@@ -315,8 +315,8 @@ fun SettingsScreen(
                 Spacer(Modifier.height(16.dp))
                 Text("Nome del mittente", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Text(
-                    "Serve l'accesso alle notifiche. BListen and Transcribe salva solo nome, ora e durata dei vocali di WhatsApp, " +
-                        "da quando lo attivi. Se Android blocca l'interruttore: Info app BListen and Transcribe › ⋮ › " +
+                    "Serve l'accesso alle notifiche. BEars salva solo nome, ora e durata dei vocali di WhatsApp, " +
+                        "da quando lo attivi. Se Android blocca l'interruttore: Info app BEars › ⋮ › " +
                         "Consenti impostazioni con limitazioni.",
                     Modifier.padding(vertical = 8.dp),
                 )
@@ -340,7 +340,7 @@ fun SettingsScreen(
             }
             item {
                 Text(
-                    "BListen and Transcribe usa Internet solo per scaricare il modello o raggiungere il tuo NAS. Nessun audio va a servizi esterni.",
+                    "BEars usa Internet solo per scaricare il modello o raggiungere il tuo NAS. Nessun audio va a servizi esterni.",
                     Modifier.padding(top = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
                 )

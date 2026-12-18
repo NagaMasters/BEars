@@ -1,4 +1,4 @@
-# BListen and Transcribe
+# BEars
 
 App Android per ascoltare i vocali di WhatsApp senza che risultino ascoltati, con trascrizione
 (sul NAS di casa oppure sul telefono) e cronologia delle trascrizioni salvate.
@@ -12,7 +12,7 @@ App Android per ascoltare i vocali di WhatsApp senza che risultino ascoltati, co
 ## Installare e aggiornare con Obtainium
 
 1. In Obtainium: **Aggiungi app** → incolla l'indirizzo di questa repository.
-2. Scegli l'APK `BListenAndTranscribe-<versione>.apk` della release più recente.
+2. Scegli l'APK `BEars-<versione>.apk` della release più recente.
 
 ## Compilare
 

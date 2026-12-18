@@ -12,7 +12,7 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="BListen and Transcribe"
+        android:label="BEars"
         android:theme="@style/Theme.Listen">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -20,7 +20,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ShareActivity" android:exported="true" android:label="BListen and Transcribe"
+        <activity android:name=".ShareActivity" android:exported="true" android:label="BEars"
             android:theme="@style/Theme.Listen.Share" android:excludeFromRecents="true" android:taskAffinity=""
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode">
             <intent-filter>
@@ -37,7 +37,7 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
-        <service android:name=".SenderListener" android:exported="true" android:label="BListen and Transcribe (mittenti)"
+        <service android:name=".SenderListener" android:exported="true" android:label="BEars (mittenti)"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

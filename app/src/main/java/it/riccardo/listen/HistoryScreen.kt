@@ -101,7 +101,7 @@ fun HistoryScreen(
             ) {
                 Icon(Icons.Default.History, null, Modifier.size(64.dp), MaterialTheme.colorScheme.primary)
                 Text(
-                    "Qui compaiono le trascrizioni. Tocca «Trascrivi» su un vocale, oppure condividi un audio con BListen and Transcribe: restano salvate.",
+                    "Qui compaiono le trascrizioni. Tocca «Trascrivi» su un vocale, oppure condividi un audio con BEars: restano salvate.",
                     Modifier.padding(top = 16.dp), textAlign = TextAlign.Center,
                 )
             }

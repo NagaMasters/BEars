@@ -1,5 +1,9 @@
 # Versioni
 
+## 2.6
+- L'app si chiama BEars, con una nuova icona (un orso con le cuffie); si aggiorna sopra la versione precedente senza perdere dati
+- Licenza GPL-3.0
+
 ## 2.5
 - Nuova schermata principale a chat: ogni chat o gruppo ha la sua riga con ultimo vocale, ora e vocali non ascoltati
 - Nei gruppi ogni vocale mostra chi l'ha mandato; «Tutti i vocali» mantiene l'elenco unico e «Non associati» raccoglie quelli senza notifica

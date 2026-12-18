@@ -25,7 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Condividi → BListen and Transcribe: mostra subito la trascrizione in un pannello sopra WhatsApp. */
+/** Condividi → BEars: mostra subito la trascrizione in un pannello sopra WhatsApp. */
 class ShareActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {

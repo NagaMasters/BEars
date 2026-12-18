@@ -50,8 +50,8 @@ jobs:
         if: steps.ver.outputs.new == 'true'
         run: |
           V=${{ steps.ver.outputs.v }}
-          cp app/build/outputs/apk/release/app-release.apk "BListenAndTranscribe-$V.apk"
-          gh release create "v$V" "BListenAndTranscribe-$V.apk" --target "$GITHUB_SHA" \
-            --title "BListen and Transcribe $V" --generate-notes
+          cp app/build/outputs/apk/release/app-release.apk "BEars-$V.apk"
+          gh release create "v$V" "BEars-$V.apk" --target "$GITHUB_SHA" \
+            --title "BEars $V" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
